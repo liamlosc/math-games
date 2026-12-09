@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小學數學互動遊戲公佈欄</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="games.js"></script>
+</head>
+<body>
+  <div class="wood-frame wood-frame--top" aria-hidden="true"></div>
+  <div class="wood-frame wood-frame--bottom" aria-hidden="true"></div>
+
+  <main class="bulletin-shell">
+    <!-- 教室公佈欄主視覺區 -->
+    <header class="bulletin-hero">
+      <div class="hero-copy">
+        <div class="tape-row" aria-hidden="true">
+          <span class="washi-tape washi-tape--yellow">📌 數學遊戲公佈欄</span>
+          <span class="washi-tape washi-tape--pink">✨ 邊玩邊學</span>
+        </div>
+
+        <h1 class="hero-title">
+          釘在牆上的<br>
+          <span class="highlighter-mark">數學小遊戲</span>
+          <span class="title-pin" aria-hidden="true">📌</span>
+        </h1>
+
+        <div class="intro-note">
+          <span class="pushpin pushpin--blue" aria-hidden="true"></span>
+          <p>
+            點開就能玩的互動數學練習，讓同學按自己的節奏開心學習！
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 直接顯示遊戲紙卡區 -->
+    <section class="bulletin-board-section" aria-label="遊戲清單">
+      <div class="section-tape-wrap">
+        <span class="washi-tape washi-tape--green">📌 遊戲牆 · MATH GAMES</span>
+      </div>
+
+      <div id="games-grid" class="bulletin-tool-grid"></div>
+    </section>
+
+    <footer class="bulletin-footer">
+      <span class="footer-note">支援平板觸控與電腦鍵盤 · 隨時點開練習</span>
+    </footer>
+  </main>
+</body>
+</html>

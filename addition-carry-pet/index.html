@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>100以內的進位加法｜神秘寵物蛋樂園</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部簡潔導覽列 -->
+    <header class="top-bar">
+      <div class="brand">
+        <a href="../index.html" class="back-portal-btn" aria-label="返回遊戲選單" title="返回遊戲選單">
+          <span aria-hidden="true">←</span>
+          <span>遊戲選單</span>
+        </a>
+        <span class="brand-badge" aria-hidden="true">🧮</span>
+        <div>
+          <h1 class="brand-title">100以內的進位加法</h1>
+          <p class="brand-subtitle" id="modeBadge">混合練習（兩位數與一位數）</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="pill-btn gallery-btn" id="openGalleryBtn" aria-label="開啟我的寵物圖鑑">
+          <span class="pill-icon" aria-hidden="true">📖</span>
+          <span>寵物圖鑑</span>
+          <span class="gallery-count" id="galleryCountBadge">0/4</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="muteBtn" aria-label="切換音效開關" title="音效開關">
+          <span id="muteIcon" aria-hidden="true">🔊</span>
+        </button>
+
+        <button type="button" class="icon-btn teacher-btn" id="teacherBtn" aria-label="長按一秒開啟設定" title="長按開啟設定">
+          <svg class="hold-ring" viewBox="0 0 44 44" aria-hidden="true">
+            <circle class="hold-ring-bg" cx="22" cy="22" r="19"></circle>
+            <circle class="hold-ring-progress" id="teacherHoldProgress" cx="22" cy="22" r="19"></circle>
+          </svg>
+          <span class="teacher-gear" aria-hidden="true">⚙️</span>
+        </button>
+      </div>
+      <div class="hold-toast" id="holdToast" role="status" aria-live="polite">請長按齒輪 1 秒開啟設定</div>
+    </header>
+
+    <!-- 主要雙區遊玩畫面 -->
+    <main class="main-grid">
+      <!-- 左側：直式進位加法計算區 -->
+      <section class="panel math-panel" aria-label="直式計算區">
+        <!-- 步驟引導橫幅 -->
+        <div class="step-banner step-carry" id="stepBanner" role="status" aria-live="polite">
+          <span class="step-pill" id="stepPill">第 1 步</span>
+          <span class="step-text" id="stepText">先算個位，滿十先把進位 1 寫在十位進位格！</span>
+        </div>
+
+        <!-- 直式算式與數粒幫手容器 -->
+        <div class="calculation-stage">
+          <!-- 直式格子 -->
+          <div class="vertical-card" id="verticalCard">
+            <!-- 位值標題 -->
+            <div class="v-headers" aria-hidden="true">
+              <div class="v-op-cell"></div>
+              <div class="place-header tens-header">十位</div>
+              <div class="place-header ones-header">個位</div>
+            </div>
+
+            <!-- 直式內容（CSS Grid 對齊各欄與進位格） -->
+            <div class="vertical-body">
+              <div class="col-highlight tens-col-highlight" id="tensColHighlight" aria-hidden="true"></div>
+              <div class="col-highlight ones-col-highlight" id="onesColHighlight" aria-hidden="true"></div>
+
+              <!-- 第 1 列：被加數 -->
+              <div class="v-cell tens-aligned-cell v-row-1 v-col-2">
+                <span class="digit-cell tens-digit" id="topTens">2</span>
+              </div>
+              <div class="v-cell v-row-1 v-col-3">
+                <span class="digit-cell ones-digit" id="topOnes">8</span>
+              </div>
+
+              <!-- 第 2 列：加號、加數與十位右下方進位格 -->
+              <div class="v-op-cell plus-sign v-row-2 v-col-1" aria-label="加">＋</div>
+              <div class="v-cell bottom-tens-cell v-row-2 v-col-2">
+                <span class="digit-cell tens-digit" id="bottomTens">1</span>
+                <button type="button" class="input-box carry-box" id="carryBox" aria-label="十位進位格" disabled>
+                  <span class="carry-tag" id="carryTag">進位</span>
+                  <span class="box-value" id="carryVal"></span>
+                </button>
+              </div>
+              <div class="v-cell v-row-2 v-col-3">
+                <span class="digit-cell ones-digit" id="bottomOnes">5</span>
+              </div>
+
+              <!-- 第 3 列：等號橫線 -->
+              <div class="v-divider" aria-hidden="true"></div>
+
+              <!-- 第 4 列：答案行 -->
+              <div class="v-cell tens-aligned-cell v-row-4 v-col-2">
+                <button type="button" class="input-box answer-box tens-box" id="ansTensBox" aria-label="十位答案格" disabled>
+                  <span class="box-value" id="ansTensVal"></span>
+                </button>
+              </div>
+              <div class="v-cell v-row-4 v-col-3">
+                <button type="button" class="input-box answer-box ones-box" id="ansOnesBox" aria-label="個位答案格" disabled>
+                  <span class="box-value" id="ansOnesVal"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 溫和回饋與數粒幫手開關列 -->
+          <div class="feedback-bar">
+            <div class="feedback-msg" id="feedbackMsg" role="status" aria-live="polite"></div>
+            <button type="button" class="helper-toggle-btn" id="toggleBlocksBtn" aria-expanded="false" aria-controls="blocksDrawer">
+              <span aria-hidden="true">🧩</span>
+              <span id="toggleBlocksText">數粒幫手</span>
+            </button>
+          </div>
+
+          <!-- 數粒與十條視覺化幫手（預設收起） -->
+          <div class="blocks-drawer" id="blocksDrawer" hidden>
+            <div class="blocks-header">
+              <span class="blocks-title" id="blocksTitle">數粒幫手：看看個位怎樣滿十進一</span>
+              <button type="button" class="bundle-btn" id="bundleTenBtn">✨ 滿十捆成一條</button>
+            </div>
+            <div class="blocks-content" id="blocksContent">
+              <!-- 由 app.js 動態渲染數粒或十條 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部互動區：作答時顯示大數字鍵盤；答對時切換為獎勵餅乾餵食台 -->
+        <div class="input-stage">
+          <!-- 大型觸控數字鍵盤 (0-9) -->
+          <div class="keypad-wrap" id="keypadWrap" role="group" aria-label="數字鍵盤">
+            <div class="keypad-grid">
+              <button type="button" class="num-key" data-digit="1">1</button>
+              <button type="button" class="num-key" data-digit="2">2</button>
+              <button type="button" class="num-key" data-digit="3">3</button>
+              <button type="button" class="num-key" data-digit="4">4</button>
+              <button type="button" class="num-key" data-digit="5">5</button>
+              <button type="button" class="num-key" data-digit="6">6</button>
+              <button type="button" class="num-key" data-digit="7">7</button>
+              <button type="button" class="num-key" data-digit="8">8</button>
+              <button type="button" class="num-key" data-digit="9">9</button>
+              <button type="button" class="num-key" data-digit="0">0</button>
+            </div>
+          </div>
+
+          <!-- 答對獎勵：互動餅乾（可點擊或拖曳去餵寵物） -->
+          <div class="reward-stage" id="rewardStage" hidden>
+            <div class="reward-card">
+              <div class="reward-copy">
+                <div class="reward-title">🎉 太棒了！得到一塊香脆餅乾！</div>
+                <div class="reward-hint">點擊餅乾，或用手拖到右邊餵給寵物吧！</div>
+              </div>
+              <button type="button" class="biscuit-token" id="rewardBiscuit" aria-label="點擊或拖曳餅乾餵食寵物">
+                <svg viewBox="0 0 110 110" class="biscuit-svg" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="cookieGrad" cx="38%" cy="32%" r="68%">
+                      <stop offset="0%" stop-color="#FDE68A" />
+                      <stop offset="55%" stop-color="#E5A24C" />
+                      <stop offset="100%" stop-color="#C67B28" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="55" cy="55" r="46" fill="url(#cookieGrad)" stroke="#9A5B1A" stroke-width="4" />
+                  <circle cx="55" cy="55" r="39" fill="none" stroke="#FCD34D" stroke-width="2" stroke-dasharray="6 6" opacity="0.55" />
+                  <!-- 巧克力豆 -->
+                  <circle cx="36" cy="37" r="6" fill="#5C3216" />
+                  <circle cx="67" cy="34" r="5.5" fill="#5C3216" />
+                  <circle cx="75" cy="60" r="6.5" fill="#5C3216" />
+                  <circle cx="48" cy="57" r="6" fill="#5C3216" />
+                  <circle cx="33" cy="68" r="5" fill="#5C3216" />
+                  <circle cx="60" cy="79" r="5.5" fill="#5C3216" />
+                  <!-- 可愛微笑 -->
+                  <circle cx="34" cy="35" r="1.8" fill="#FFF7ED" opacity="0.7" />
+                  <circle cx="65" cy="32" r="1.5" fill="#FFF7ED" opacity="0.7" />
+                </svg>
+                <span class="biscuit-cta">餵寵物！</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側：神秘盲盒寵物蛋與成長進度區 -->
+      <aside class="panel pet-panel" id="petDropZone" aria-label="寵物養成區">
+        <div class="pet-header">
+          <span class="stage-chip" id="petStageChip">階段 1／4</span>
+          <h2 class="pet-name" id="petNameLabel">神秘盲盒蛋</h2>
+        </div>
+
+        <!-- 寵物舞台 -->
+        <div class="pet-stage" id="petStage">
+          <div class="pet-drop-halo" id="petDropHalo" aria-hidden="true">放開手餵食餅乾！🍪</div>
+          <div class="pet-speech" id="petSpeech" aria-live="polite">好想吃香脆餅乾喔！</div>
+          <div class="pet-avatar-wrap" id="petAvatarWrap">
+            <!-- 由 pets.js 注入 SVG 寵物插畫 -->
+          </div>
+          <div class="pet-hearts" id="petHearts" aria-hidden="true"></div>
+          <div class="pet-floor-shadow" aria-hidden="true"></div>
+        </div>
+
+        <!-- 5 塊餅乾成長進度條 -->
+        <div class="biscuit-progress-card">
+          <div class="progress-label-row">
+            <span class="progress-title" id="progressTitle">還差 5 塊餅乾就會孵化！</span>
+            <span class="progress-fraction" id="progressFraction">0 / 5</span>
+          </div>
+          <div class="biscuit-slots" id="biscuitSlots" aria-label="餅乾進度">
+            <!-- 5 個餅乾槽 -->
+            <div class="biscuit-slot" data-slot="0"></div>
+            <div class="biscuit-slot" data-slot="1"></div>
+            <div class="biscuit-slot" data-slot="2"></div>
+            <div class="biscuit-slot" data-slot="3"></div>
+            <div class="biscuit-slot" data-slot="4"></div>
+          </div>
+        </div>
+
+        <!-- 成長階段小旅程條 -->
+        <div class="journey-steps" id="journeySteps" aria-label="寵物成長階段">
+          <div class="journey-step" data-stage="0"><span>🥚</span><small>寵物蛋</small></div>
+          <div class="journey-line"></div>
+          <div class="journey-step" data-stage="1"><span>🐣</span><small>寶寶期</small></div>
+          <div class="journey-line"></div>
+          <div class="journey-step" data-stage="2"><span>🌟</span><small>成長期</small></div>
+          <div class="journey-line"></div>
+          <div class="journey-step" data-stage="3"><span>👑</span><small>成熟期</small></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 飛行／拖曳中餅乾層 -->
+  <div class="drag-layer" id="dragLayer" aria-hidden="true"></div>
+
+  <!-- 孵化／成長慶祝彈窗 -->
+  <div class="modal-backdrop" id="evolutionModal" hidden role="dialog" aria-modal="true" aria-labelledby="evoTitle">
+    <div class="modal-card celebration-card">
+      <div class="confetti-burst" id="confettiBurst" aria-hidden="true"></div>
+      <div class="evo-badge" id="evoBadge">✨ 驚喜孵化 ✨</div>
+      <h2 class="evo-title" id="evoTitle">寵物蛋孵化了！</h2>
+      <div class="evo-pet-showcase" id="evoPetShowcase"></div>
+      <p class="evo-desc" id="evoDesc">嘩！你孵出了一隻可愛的豆豆小恐龍！</p>
+      <button type="button" class="primary-big-btn" id="evoContinueBtn">繼續餵餅乾！</button>
+    </div>
+  </div>
+
+  <!-- 我的寵物圖鑑彈窗 -->
+  <div class="modal-backdrop" id="galleryModal" hidden role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+    <div class="modal-card gallery-card">
+      <div class="modal-header">
+        <h2 id="galleryTitle">📖 我的寵物圖鑑</h2>
+        <button type="button" class="close-modal-btn" id="closeGalleryBtn" aria-label="關閉圖鑑">✕</button>
+      </div>
+      <p class="modal-subtitle">每把一隻寵物養到「閃亮成熟期」，就會自動收錄進圖鑑喔！</p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <!-- 設定與統計彈窗 -->
+  <div class="modal-backdrop" id="teacherModal" hidden role="dialog" aria-modal="true" aria-labelledby="teacherTitle">
+    <div class="modal-card teacher-card">
+      <div class="modal-header">
+        <h2 id="teacherTitle">⚙️ 設定與學習紀錄</h2>
+        <button type="button" class="close-modal-btn" id="closeTeacherBtn" aria-label="關閉設定">✕</button>
+      </div>
+
+      <div class="teacher-section">
+        <h3>題型難度（和皆 ≤ 99，專注十位與個位）</h3>
+        <div class="segmented-group" id="difficultyGroup" role="radiogroup" aria-label="題型難度">
+          <button type="button" class="seg-btn" data-mode="twoPlusOne">基礎：兩位＋一位</button>
+          <button type="button" class="seg-btn" data-mode="twoPlusTwo">進階：兩位＋兩位</button>
+          <button type="button" class="seg-btn" data-mode="mixed">混合練習</button>
+        </div>
+      </div>
+
+      <div class="teacher-section">
+        <h3>視覺鷹架設定</h3>
+        <label class="toggle-row">
+          <span>每題預設自動展開「數粒幫手」</span>
+          <input type="checkbox" id="autoBlocksToggle" />
+          <span class="toggle-switch" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="teacher-section">
+        <h3>本節課堂學習統計</h3>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="statSolved">0</div>
+            <div class="stat-label">完成題數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statAccuracy">--</div>
+            <div class="stat-label">一次答對率</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statHelperUsed">0</div>
+            <div class="stat-label">使用數粒次數</div>
+          </div>
+        </div>
+        <div class="error-breakdown" id="errorBreakdown">
+          <span>進位格誤填：<strong id="statErrCarry">0</strong> 次</span>
+          <span>個位計算失誤：<strong id="statErrOnes">0</strong> 次</span>
+          <span>十位計算失誤：<strong id="statErrTens">0</strong> 次</span>
+        </div>
+      </div>
+
+      <div class="teacher-section danger-zone">
+        <h3>課堂管理與重置</h3>
+        <div class="teacher-btn-row">
+          <button type="button" class="secondary-btn" id="resetStatsBtn">清除本節統計</button>
+          <button type="button" class="danger-btn" id="resetPetBtn">重置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/mathEngine.js"></script>
+  <script src="js/pets.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
