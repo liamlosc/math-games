@@ -16,14 +16,22 @@
 │   ├── index.html
 │   ├── style.css
 │   └── game.js
-└── addition-carry-pet/         # 遊戲 2：100以內的進位加法（寵物蛋篇）
+├── addition-carry-pet/         # 遊戲 2：100以內的進位加法（寵物蛋篇）
+│   ├── index.html
+│   ├── styles.css
+│   └── js/
+│       ├── app.js
+│       ├── audio.js
+│       ├── mathEngine.js
+│       └── pets.js
+└── addition-carry-xmas/        # 遊戲 3：100以內的加法遊戲（聖誕篇）
     ├── index.html
     ├── styles.css
     └── js/
         ├── app.js
         ├── audio.js
         ├── mathEngine.js
-        └── pets.js
+        └── visuals.js
 ```
 
 ---
@@ -34,6 +42,7 @@
 | :--- | :--- | :--- | :--- |
 | **100以內的進位加法** | 小一至小三（輕度智障適用） | 十位綠／個位黃直式格線、右下角進位紅框、數粒滿十進一動畫、10 顆星星計分、答對彩紙音效與飛星動畫 | `addition-carry-100/index.html` |
 | **100以內的進位加法（神秘寵物蛋）** | 小一至小三（輕度智障適用） | 透過直式分步驟計算進位加法，答對後可獲得餅乾餵養神秘寵物蛋，孵化萌寵伴你成長！ | `addition-carry-pet/index.html` |
+| **100以內的加法遊戲（聖誕篇）** | 小一至小三（輕度智障適用） | 四步驟「寫直式 → 畫圈圈／數手指 → 順數 → 寫答案」，學生自行選格填直式並朗聲點數，每答對一題掛上聖誕掛飾點亮聖誕樹！ | `addition-carry-xmas/index.html` |
 
 ---
 

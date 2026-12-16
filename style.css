@@ -148,6 +148,10 @@ body {
   background: radial-gradient(circle at 35% 30%, #fde047, #ca8a04);
 }
 
+.pushpin--red {
+  background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c);
+}
+
 /* ==================== Hero 置中區 ==================== */
 .bulletin-hero {
   max-width: 720px;

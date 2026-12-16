@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>100以內的加法遊戲（聖誕篇）</title>
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <script defer src="js/mathEngine.js?v=5"></script>
+  <script defer src="js/audio.js?v=5"></script>
+  <script defer src="js/visuals.js?v=5"></script>
+  <script defer src="js/app.js?v=5"></script>
+</head>
+<body>
+  <!-- 柔和雪花慶祝層（僅在完成題目或回合時啟動，作答時不干擾專注） -->
+  <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ==================== 1. 開始首頁 ==================== -->
+    <section id="screen-start" class="screen is-active" aria-labelledby="startTitle">
+      <div class="start-card">
+        <div class="start-hero">
+          <div class="start-tree-wrap" id="startTreePreview" aria-hidden="true"></div>
+          <div class="start-intro">
+            <span class="xmas-pill">🎄 聖誕節特別篇 · 小一至小三適用</span>
+            <h1 id="startTitle" class="start-title">100以內的加法遊戲</h1>
+            <p class="start-subtitle">
+              跟著四個小步驟學直式進位加法，每完成一題就掛上一個聖誕掛飾，一起點亮聖誕樹！
+            </p>
+          </div>
+        </div>
+
+        <!-- 四步驟一覽 -->
+        <div class="steps-overview" aria-label="四步驟玩法說明">
+          <div class="step-overview-card">
+            <span class="step-num-badge step-num-badge--1">1</span>
+            <div>
+              <strong>寫直式</strong>
+              <p>將橫式對齊「十位」和「個位」填進直式。</p>
+            </div>
+          </div>
+          <div class="step-overview-card">
+            <span class="step-num-badge step-num-badge--2">2</span>
+            <div>
+              <strong>畫圈圈／數手指</strong>
+              <p>記住上面數字，幫下面數字畫圈圈或伸手指。</p>
+            </div>
+          </div>
+          <div class="step-overview-card">
+            <span class="step-num-badge step-num-badge--3">3</span>
+            <div>
+              <strong>順數</strong>
+              <p>逐個點擊圈圈或手指，自己大聲順數下去！</p>
+            </div>
+          </div>
+          <div class="step-overview-card">
+            <span class="step-num-badge step-num-badge--4">4</span>
+            <div>
+              <strong>寫答案</strong>
+              <p>滿十先寫紅色進位「1」，再寫個位，最後算十位！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 難度快速選擇 -->
+        <div class="start-mode-box" role="radiogroup" aria-label="選擇練習難度">
+          <p class="start-mode-label">選擇練習難度：</p>
+          <div class="mode-pills" id="startModePills">
+            <button type="button" class="mode-pill is-selected" data-mode="beginner" role="radio" aria-checked="true">
+              <span class="mode-pill-title">⭐ 初階</span>
+              <span class="mode-pill-desc">兩位數 ＋ 一位數</span>
+            </button>
+            <button type="button" class="mode-pill" data-mode="advanced" role="radio" aria-checked="false">
+              <span class="mode-pill-title">🌟 進階</span>
+              <span class="mode-pill-desc">兩位數 ＋ 兩位數</span>
+            </button>
+            <button type="button" class="mode-pill" data-mode="mixed" role="radio" aria-checked="false">
+              <span class="mode-pill-title">🎁 混合模式</span>
+              <span class="mode-pill-desc">初階與進階混合</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button type="button" id="btnStartGame" class="btn btn-xmas-primary btn-xl">
+            🎄 開始佈置聖誕樹
+          </button>
+          <a href="../index.html" class="btn btn-soft btn-xl">
+            ← 返回遊戲選單
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 遊戲主畫面 ==================== -->
+    <section id="screen-game" class="screen" hidden aria-label="進位加法計算畫面">
+      <!-- 頂部工具列 -->
+      <header class="top-bar">
+        <div class="top-left">
+          <button type="button" id="btnBackHome" class="pill-btn pill-btn--home" aria-label="返回遊戲開始頁">
+            <span aria-hidden="true">🏠</span>
+            <span>首頁</span>
+          </button>
+          <div class="progress-badge" id="questionCounter" aria-live="polite">第 1 / 5 題</div>
+          <div class="mode-tag" id="hudModeTag">初階：兩位數＋一位數</div>
+        </div>
+
+        <div class="top-right">
+          <button type="button" id="btnToggleSfx" class="icon-btn" aria-label="開關遊戲音效" title="音效開關">
+            <span id="sfxIcon" aria-hidden="true">🔔</span>
+          </button>
+          <button type="button" id="btnTeacherSettings" class="icon-btn teacher-btn" aria-label="長按一秒開啟老師設定" title="長按一秒開啟老師設定">
+            <svg class="hold-ring" viewBox="0 0 44 44" aria-hidden="true">
+              <circle class="hold-ring-bg" cx="22" cy="22" r="19"></circle>
+              <circle class="hold-ring-progress" id="teacherHoldProgress" cx="22" cy="22" r="19"></circle>
+            </svg>
+            <span class="teacher-gear" aria-hidden="true">⚙️</span>
+          </button>
+        </div>
+        <div id="holdToast" class="hold-toast" role="status" aria-live="polite">請長按齒輪 1 秒開啟老師設定</div>
+      </header>
+
+      <!-- 四步驟進度條 -->
+      <nav class="stepper-bar" aria-label="解題四步驟進度">
+        <div class="step-chip" data-step="1" id="stepChip1">
+          <span class="step-chip-num">1</span>
+          <span class="step-chip-text">寫直式</span>
+        </div>
+        <span class="step-arrow" aria-hidden="true">➜</span>
+        <div class="step-chip" data-step="2" id="stepChip2">
+          <span class="step-chip-num">2</span>
+          <span class="step-chip-text">畫圈／手指</span>
+        </div>
+        <span class="step-arrow" aria-hidden="true">➜</span>
+        <div class="step-chip" data-step="3" id="stepChip3">
+          <span class="step-chip-num">3</span>
+          <span class="step-chip-text">順數</span>
+        </div>
+        <span class="step-arrow" aria-hidden="true">➜</span>
+        <div class="step-chip" data-step="4" id="stepChip4">
+          <span class="step-chip-num">4</span>
+          <span class="step-chip-text">寫答案</span>
+        </div>
+      </nav>
+
+      <!-- 主體雙欄：左側計算工作區 + 右側聖誕樹獎勵區 -->
+      <main class="game-layout">
+        <!-- 左側：四步驟計算工作區 -->
+        <section class="workspace-card" aria-label="直式計算工作區">
+          <!-- 步驟語音提示橫幅 -->
+          <div id="promptBanner" class="prompt-banner" role="status" aria-live="polite">
+            <span class="prompt-avatar" aria-hidden="true">🎅</span>
+            <div class="prompt-content">
+              <span id="promptColumnBadge" class="prompt-col-badge">步驟 1：寫直式</span>
+              <p id="promptText" class="prompt-text">把橫式裡的數字填進直式格子裡！</p>
+            </div>
+          </div>
+
+          <!-- 橫式卡片（步驟 1 時數字卡可點擊搬入直式） -->
+          <div class="horizontal-card" aria-label="橫式題目">
+            <span class="horizontal-label">橫式</span>
+            <div class="horizontal-eq" id="horizontalEq">
+              <!-- 由 app.js 動態渲染可點擊數字卡與結果格 -->
+            </div>
+          </div>
+
+          <!-- 計算互動雙區：左＝直式格線，右＝操作區（鍵盤 或 畫圈圈／數手指） -->
+          <div class="calc-split">
+            <!-- 直式格線卡 -->
+            <div class="vertical-card" id="verticalCard">
+              <div class="v-headers" aria-hidden="true">
+                <div class="v-op-head"></div>
+                <div class="v-place-head v-place-head--tens">十位</div>
+                <div class="v-place-head v-place-head--ones">個位</div>
+              </div>
+
+              <div class="v-body" id="verticalBody">
+                <!-- 欄位專注高光底層 -->
+                <div id="tensSpotlight" class="col-spotlight col-spotlight--tens" aria-hidden="true"></div>
+                <div id="onesSpotlight" class="col-spotlight col-spotlight--ones" aria-hidden="true"></div>
+
+                <!-- 第 1 列：被加數 -->
+                <div class="v-cell v-row-1 v-col-2">
+                  <button type="button" id="slotTopTens" class="v-slot v-slot--tens" aria-label="第一行十位">
+                    <span class="v-slot-val" id="valTopTens"></span>
+                  </button>
+                </div>
+                <div class="v-cell v-row-1 v-col-3">
+                  <button type="button" id="slotTopOnes" class="v-slot v-slot--ones" aria-label="第一行個位">
+                    <span class="v-slot-val" id="valTopOnes"></span>
+                  </button>
+                </div>
+
+                <!-- 第 2 列：加號、加數與十位右下角紅色進位格 -->
+                <div class="v-op-cell v-row-2 v-col-1" aria-label="加號">＋</div>
+                <div class="v-cell v-cell--bottom-tens v-row-2 v-col-2">
+                  <button type="button" id="slotBottomTens" class="v-slot v-slot--tens" aria-label="第二行十位">
+                    <span class="v-slot-val" id="valBottomTens"></span>
+                  </button>
+                  <button type="button" id="slotCarry" class="v-carry-slot" aria-label="十位右下角紅色進位格" disabled>
+                    <span class="v-carry-val" id="valCarry"></span>
+                  </button>
+                </div>
+                <div class="v-cell v-row-2 v-col-3">
+                  <button type="button" id="slotBottomOnes" class="v-slot v-slot--ones" aria-label="第二行個位">
+                    <span class="v-slot-val" id="valBottomOnes"></span>
+                  </button>
+                </div>
+
+                <!-- 第 3 列：等號橫線 -->
+                <div class="v-divider" aria-hidden="true"></div>
+
+                <!-- 第 4 列：答案列 -->
+                <div class="v-cell v-row-4 v-col-2">
+                  <button type="button" id="slotAnsTens" class="v-slot v-slot--answer v-slot--tens" aria-label="十位答案格" disabled>
+                    <span class="v-slot-val" id="valAnsTens"></span>
+                  </button>
+                </div>
+                <div class="v-cell v-row-4 v-col-3">
+                  <button type="button" id="slotAnsOnes" class="v-slot v-slot--answer v-slot--ones" aria-label="個位答案格" disabled>
+                    <span class="v-slot-val" id="valAnsOnes"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右側動態操作面板：鍵盤區 / 畫圈圈與數手指區 / 本題完成區 -->
+            <div class="interaction-panel">
+              <!-- A. 數字鍵盤面板（步驟 1 寫直式 & 步驟 4 寫答案） -->
+              <div id="panelKeypad" class="sub-panel">
+                <!-- 步驟 4 順數結果拆解提示卡（例：7 + 6 = 紅1 黃3） -->
+                <div id="sumSplitCard" class="sum-split-card" hidden>
+                  <div class="sum-split-eq" id="sumSplitEq"></div>
+                  <p class="sum-split-hint" id="sumSplitHint"></p>
+                </div>
+
+                <div class="keypad-grid" id="keypadGrid" role="group" aria-label="數字鍵盤 0 到 9">
+                  <button type="button" class="num-key" data-digit="1">1</button>
+                  <button type="button" class="num-key" data-digit="2">2</button>
+                  <button type="button" class="num-key" data-digit="3">3</button>
+                  <button type="button" class="num-key" data-digit="4">4</button>
+                  <button type="button" class="num-key" data-digit="5">5</button>
+                  <button type="button" class="num-key" data-digit="6">6</button>
+                  <button type="button" class="num-key" data-digit="7">7</button>
+                  <button type="button" class="num-key" data-digit="8">8</button>
+                  <button type="button" class="num-key" data-digit="9">9</button>
+                  <button type="button" class="num-key num-key--zero" data-digit="0">0</button>
+                </div>
+              </div>
+
+              <!-- B. 畫圈圈／數手指 ＋ 順數面板（步驟 2 & 步驟 3） -->
+              <div id="panelHelper" class="sub-panel" hidden>
+                <!-- 工具一鍵切換列 -->
+                <div class="tool-switcher" role="tablist" aria-label="切換輔助工具">
+                  <button type="button" id="btnToolCircles" class="tool-tab is-active" role="tab" aria-selected="true">
+                    ⭕ 畫圈圈
+                  </button>
+                  <button type="button" id="btnToolFingers" class="tool-tab" role="tab" aria-selected="false">
+                    🖐️ 數手指
+                  </button>
+                </div>
+
+                <!-- 記上數起數卡（由 app.js 依個位／十位動態渲染：心裡記住 X ＋ 下方數 ＋ 紅 1） -->
+                <div class="anchor-strip" id="anchorStrip"></div>
+
+                <!-- 畫圈圈或數手指視覺舞台 -->
+                <div id="helperVisualStage" class="helper-visual-stage"></div>
+
+                <!-- 步驟 2 畫圈／伸手指操作列（統一單一按鈕，減少認知負荷；學生自行判斷總數再按確認） -->
+                <div id="drawControls" class="draw-controls">
+                  <div class="draw-add-row">
+                    <button type="button" id="btnAddToken" class="btn btn-add-token">
+                      ➕ 畫一個圈
+                    </button>
+                    <button type="button" id="btnRemoveToken" class="btn btn-erase-token" disabled>
+                      ↩️ 擦去一個
+                    </button>
+                  </div>
+                  <button type="button" id="btnConfirmDraw" class="btn btn-confirm-draw">
+                    ✓ 畫好了，開始順數 ➜
+                  </button>
+                </div>
+
+                <!-- 步驟 3 順數進度條 -->
+                <div id="countStrip" class="count-strip" hidden>
+                  <span class="count-strip-label">順數：</span>
+                  <div id="countTrail" class="count-trail" aria-live="polite"></div>
+                </div>
+              </div>
+
+              <!-- C. 單題完成慶祝面板 -->
+              <div id="panelQuestionDone" class="sub-panel done-panel" hidden>
+                <div class="done-badge-emoji" id="doneOrnamentEmoji" aria-hidden="true">🔔</div>
+                <h2 class="done-title" id="doneTitle">好叻呀！答對了！</h2>
+                <p class="done-desc" id="doneDesc">獲得了「聖誕鈴鐺」，已經掛上聖誕樹啦！</p>
+                <button type="button" id="btnNextQuestion" class="btn btn-xmas-primary btn-lg">
+                  下一題 ➜
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 溫和回饋提示列 -->
+          <div id="feedbackBar" class="feedback-bar" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- 右側：聖誕樹佈置獎勵區 -->
+        <aside class="tree-panel" aria-label="聖誕樹佈置進度">
+          <div class="tree-panel-header">
+            <h2 class="tree-panel-title">🎄 我的聖誕樹</h2>
+            <span id="treeCountPill" class="tree-count-pill">0 / 5</span>
+          </div>
+
+          <div id="gameTreeStage" class="tree-stage"></div>
+
+          <div class="next-ornament-box" id="nextOrnamentBox">
+            <span class="next-ornament-label">完成這題可獲得：</span>
+            <strong id="nextOrnamentName" class="next-ornament-name">🍪 薑餅人</strong>
+          </div>
+
+          <div id="ornamentTray" class="ornament-tray" aria-label="已收集的聖誕掛飾"></div>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ==================== 3. 回合完成慶祝畫面 ==================== -->
+    <section id="screen-complete" class="screen" hidden aria-labelledby="completeTitle">
+      <div class="complete-card">
+        <div id="completeTreeStage" class="complete-tree-stage"></div>
+        <div class="complete-content">
+          <span class="xmas-pill">✨ 聖誕樹點亮成功！</span>
+          <h1 id="completeTitle" class="complete-title">好叻呀！聖誕樹好靚呀！</h1>
+          <p id="completeSummary" class="complete-summary">
+            你用「寫直式 → 畫圈圈／數手指 → 順數 → 寫答案」完成了 5 題進位加法，成功掛滿所有聖誕掛飾！
+          </p>
+          <div id="completeBadges" class="complete-badges"></div>
+          <div class="complete-actions">
+            <button type="button" id="btnPlayAgain" class="btn btn-xmas-primary btn-xl">
+              🎄 再玩一回合
+            </button>
+            <button type="button" id="btnCompleteHome" class="btn btn-soft btn-xl">
+              🏠 切換難度／回首頁
+            </button>
+            <a href="../index.html" class="btn btn-soft btn-xl">
+              ← 返回遊戲選單
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 4. 老師設定彈窗（長按 1 秒解鎖） ==================== -->
+  <div id="modalSettings" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle" class="modal-title">⚙️ 老師設定</h2>
+        <button type="button" id="btnCloseSettings" class="icon-btn" aria-label="關閉老師設定">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-group">
+          <label class="setting-label">練習難度分階</label>
+          <div class="setting-options" id="settingModeGroup">
+            <button type="button" class="setting-opt" data-value="beginner">初階（兩位＋一位）</button>
+            <button type="button" class="setting-opt" data-value="advanced">進階（兩位＋兩位）</button>
+            <button type="button" class="setting-opt" data-value="mixed">混合模式</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">每回合題數</label>
+          <div class="setting-options" id="settingCountGroup">
+            <button type="button" class="setting-opt" data-value="5">5 題（預設）</button>
+            <button type="button" class="setting-opt" data-value="10">10 題</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">預設輔助工具</label>
+          <div class="setting-options" id="settingToolGroup">
+            <button type="button" class="setting-opt" data-value="circles">⭕ 畫圈圈</button>
+            <button type="button" class="setting-opt" data-value="fingers">🖐️ 數手指</button>
+          </div>
+        </div>
+
+        <div class="setting-toggles">
+          <label class="toggle-row">
+            <span>🔔 遊戲柔和音效</span>
+            <input type="checkbox" id="chkSettingSfx" checked />
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btnCancelSettings" class="btn btn-soft">取消</button>
+        <button type="button" id="btnApplySettings" class="btn btn-xmas-primary">套用並開始新回合</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

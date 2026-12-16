@@ -24,6 +24,17 @@
       tilt: "1.1deg",
       previewType: "pet",
       href: "addition-carry-pet/index.html"
+    },
+    {
+      id: "addition-carry-xmas",
+      title: "100以內的加法遊戲（聖誕篇）",
+      badge: "小一至小三",
+      description: "跟著四步驟「寫直式 → 畫圈圈／數手指 → 順數 → 寫答案」學進位加法，每答對一題就能掛上聖誕掛飾點亮聖誕樹！",
+      tag: "🎄 聖誕樹佈置",
+      pinClass: "pushpin--red",
+      tilt: "-0.9deg",
+      previewType: "xmas",
+      href: "addition-carry-xmas/index.html"
     }
   ];
 
@@ -240,6 +251,95 @@
     return svg;
   }
 
+  function createXmasPreviewSvg() {
+    var svgNS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 220 165");
+    svg.setAttribute("class", "card-preview-svg");
+    svg.setAttribute("aria-hidden", "true");
+
+    function el(tag, attrs, parent) {
+      var node = document.createElementNS(svgNS, tag);
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+          node.setAttribute(k, String(attrs[k]));
+        }
+      }
+      (parent || svg).appendChild(node);
+      return node;
+    }
+
+    function addText(x, y, txt, size, color, parent) {
+      var t = el("text", {
+        x: x,
+        y: y,
+        "text-anchor": "middle",
+        "font-size": size,
+        "font-weight": "900",
+        fill: color || "#1e293b"
+      }, parent || svg);
+      t.textContent = txt;
+      return t;
+    }
+
+    // 左側：直式與畫圈圈小卡（十位綠、個位黃、紅框進位 1）
+    el("rect", { x: 12, y: 18, width: 112, height: 128, rx: 12, fill: "#ffffff", stroke: "#334155", "stroke-width": 2.6 });
+    el("rect", { x: 42, y: 24, width: 38, height: 17, rx: 5, fill: "#dcfce7", stroke: "#22c55e", "stroke-width": 1.2 });
+    el("rect", { x: 84, y: 24, width: 34, height: 17, rx: 5, fill: "#fef9c3", stroke: "#eab308", "stroke-width": 1.2 });
+    addText(61, 36.5, "十位", 10.5, "#14532d");
+    addText(101, 36.5, "個位", 10.5, "#854d0e");
+
+    // 數字 27 + 16 = 43
+    addText(56, 67, "2", 19, "#14532d");
+    addText(101, 67, "7", 19, "#854d0e");
+    addText(27, 96, "+", 20, "#1e293b");
+    addText(56, 96, "1", 19, "#14532d");
+    addText(101, 96, "6", 19, "#854d0e");
+
+    // 十位右下角紅框 1（不重疊）
+    el("rect", { x: 67, y: 84, width: 14, height: 15, rx: 3.5, fill: "#fee2e2", stroke: "#dc2626", "stroke-width": 1.7 });
+    addText(74, 95.5, "1", 10.5, "#dc2626");
+
+    // 橫線與答案
+    el("line", { x1: 20, y1: 105, x2: 116, y2: 105, stroke: "#1e293b", "stroke-width": 2.8, "stroke-linecap": "round" });
+    el("rect", { x: 45, y: 111, width: 22, height: 22, rx: 6, fill: "#dcfce7", stroke: "#16a34a", "stroke-width": 1.6 });
+    el("rect", { x: 90, y: 111, width: 22, height: 22, rx: 6, fill: "#dcfce7", stroke: "#16a34a", "stroke-width": 1.6 });
+    addText(56, 128, "4", 17, "#15803d");
+    addText(101, 128, "3", 17, "#15803d");
+
+    // 底部三個編號畫圈圈小點綴（1, 2, 3）
+    for (var c = 0; c < 3; c += 1) {
+      el("circle", { cx: 29 + c * 15, cy: 138, r: 5.5, fill: "#fef08a", stroke: "#ca8a04", "stroke-width": 1.3 });
+      addText(29 + c * 15, 140.5, String(c + 1), 7.5, "#713f12");
+    }
+
+    // 右側：可愛亮燈聖誕樹
+    var tree = el("g", { transform: "translate(132, 18)" });
+    el("ellipse", { cx: 40, cy: 124, rx: 34, ry: 7, fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1.5 }, tree);
+    el("rect", { x: 33, y: 104, width: 14, height: 18, rx: 3, fill: "#92400e", stroke: "#5c2707", "stroke-width": 2 }, tree);
+    el("path", { d: "M40 58 L8 108 Q40 115 72 108 Z", fill: "#15803d", stroke: "#14532d", "stroke-width": 2.2, "stroke-linejoin": "round" }, tree);
+    el("path", { d: "M40 38 L14 82 Q40 88 66 82 Z", fill: "#16a34a", stroke: "#14532d", "stroke-width": 2.2, "stroke-linejoin": "round" }, tree);
+    el("path", { d: "M40 20 L21 56 Q40 61 59 56 Z", fill: "#22c55e", stroke: "#14532d", "stroke-width": 2.2, "stroke-linejoin": "round" }, tree);
+
+    // 樹頂金色星星
+    el("path", {
+      d: "M40 4 L43.5 12 L52 12.6 L45.5 18 L47.5 26 L40 21.5 L32.5 26 L34.5 18 L28 12.6 L36.5 12 Z",
+      fill: "#fde047",
+      stroke: "#b45309",
+      "stroke-width": 1.8,
+      "stroke-linejoin": "round"
+    }, tree);
+
+    // 掛飾彩球與小禮物
+    el("circle", { cx: 32, cy: 48, r: 4.5, fill: "#ef4444", stroke: "#991b1b", "stroke-width": 1.2 }, tree);
+    el("circle", { cx: 49, cy: 68, r: 4.8, fill: "#fbbf24", stroke: "#92400e", "stroke-width": 1.2 }, tree);
+    el("circle", { cx: 28, cy: 90, r: 4.8, fill: "#60a5fa", stroke: "#1d4ed8", "stroke-width": 1.2 }, tree);
+    el("rect", { x: 46, y: 88, width: 11, height: 10, rx: 2, fill: "#ef4444", stroke: "#7f1d1d", "stroke-width": 1.2 }, tree);
+    el("rect", { x: 50.5, y: 88, width: 2, height: 10, fill: "#fde047" }, tree);
+
+    return svg;
+  }
+
   function renderGames() {
     var grid = document.getElementById("games-grid");
     if (!grid) {
@@ -272,7 +372,11 @@
       sparkle.textContent = "✨";
 
       preview.appendChild(
-        game.previewType === "pet" ? createPetPreviewSvg() : createPreviewSvg()
+        game.previewType === "pet"
+          ? createPetPreviewSvg()
+          : game.previewType === "xmas"
+            ? createXmasPreviewSvg()
+            : createPreviewSvg()
       );
       preview.appendChild(tape);
       preview.appendChild(sparkle);
